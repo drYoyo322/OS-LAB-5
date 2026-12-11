@@ -1,0 +1,77 @@
+#include <stdio.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+
+int main(int argc, char *argv[])
+{
+    FILE *f1, *f2;
+    struct stat st;
+    int c;
+
+    if (argc != 3)
+    {
+        printf("Enter two filenames\n");
+        return 1;
+    }
+
+    if (stat(argv[1], &st) == -1)
+    {
+        printf("Stat error\n");
+        return 1;
+    }
+
+    f1 = fopen(argv[1], "r");
+
+    if (f1 == NULL)
+    {
+        printf("File opening error\n");
+        return 1;
+    }
+
+    f2 = fopen(argv[2], "w");
+
+    if (f2 == NULL)
+    {
+        printf("File opening error\n");
+        fclose(f1);
+        return 1;
+    }
+
+    while ((c = getc(f1)) != EOF)
+    {
+        if (putc(c, f2) == EOF)
+        {
+            printf("Writing error\n");
+            fclose(f1);
+            fclose(f2);
+            return 1;
+        }
+    }
+
+    if (ferror(f1))
+    {
+        printf("Reading error\n");
+        fclose(f1);
+        fclose(f2);
+        return 1;
+    }
+
+    int r1 = fclose(f1);
+    int r2 = fclose(f2);
+
+    if (r1 == EOF || r2 == EOF)
+    {
+        printf("Closing error\n");
+        return 1;
+    }
+
+    if (chmod(argv[2], st.st_mode & 0777) == -1)
+    {
+        printf("Chmod error\n");
+        return 1;
+    }
+
+    printf("File copied\n");
+
+    return 0;
+}
